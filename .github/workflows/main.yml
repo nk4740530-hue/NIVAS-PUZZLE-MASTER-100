@@ -42,6 +42,30 @@ jobs:
             libncurses5-dev libncursesw5-dev \
             libtinfo6 cmake libffi-dev \
             libssl-dev libltdl-dev
+         
+      - name: Install AIDL
+        run: |
+          SDK="$ANDROID_HOME"
+
+          SDKMANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" "build-tools;35.0.0"
+
+          AIDL="$SDK/build-tools/35.0.0/aidl"
+
+          if [ ! -f "$AIDL" ]; then
+            echo "AIDL NOT FOUND"
+            exit 1
+          fi
+
+          chmod +x "$AIDL"
+
+          echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+          "$AIDL" --version
+          
 
       - name: Install Android SDK and AIDL
         run: |
