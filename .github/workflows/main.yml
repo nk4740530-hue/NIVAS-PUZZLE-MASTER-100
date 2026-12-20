@@ -1,4 +1,3 @@
-
 name: NIVAS PUZZLE MASTER 100 APK Build
 
 on:
@@ -31,7 +30,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Dependencies
+      - name: Install System Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -42,63 +41,40 @@ jobs:
             libncurses5-dev libncursesw5-dev \
             libtinfo6 cmake libffi-dev \
             libssl-dev libltdl-dev
-         
-      - name: Install AIDL
-        run: |
-          SDK="$ANDROID_HOME"
-
-          SDKMANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
-
-          yes | "$SDKMANAGER" --licenses || true
-
-          "$SDKMANAGER" "build-tools;35.0.0"
-
-          AIDL="$SDK/build-tools/35.0.0/aidl"
-
-          if [ ! -f "$AIDL" ]; then
-            echo "AIDL NOT FOUND"
-            exit 1
-          fi
-
-          if [ ! -f "$AIDL" ]; then
-              echo "AIDL NOT FOUND"
-              exit 1
-          fi
-
-          echo "AIDL found successfully"
-           "$AIDL" --version
-
-          echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
-
-          if [ -x "$AIDL" ]; then
-              echo "AIDL is ready"
-          else
-              echo "AIDL is not executable"
-              exit 1
-          fi
-          
 
       - name: Install Android SDK and AIDL
+        shell: bash
         run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          set -e
+
+          SDK="$ANDROID_HOME"
+
+          SDKMANAGER=$(find "$SDK/cmdline-tools" \
+            -name sdkmanager -type f | head -n 1)
 
           if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: Android SDK sdkmanager not found"
+            echo "ERROR: sdkmanager not found"
             exit 1
           fi
 
           yes | "$SDKMANAGER" --licenses || true
 
-          "$SDKMANAGER" \
+          "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          AIDL="$SDK/build-tools/35.0.0/aidl"
 
-          test -x "$ANDROID_HOME/build-tools/35.0.0/aidl"
+          if [ ! -x "$AIDL" ]; then
+            echo "ERROR: AIDL missing or not executable"
+            exit 1
+          fi
+
           echo "AIDL installed successfully"
+
+          echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
 
       - name: Install Buildozer
         run: |
@@ -116,4 +92,3 @@ jobs:
           name: NIVAS-PUZZLE-MASTER-100-APK
           path: bin/*.apk
           if-no-files-found: error
-          
