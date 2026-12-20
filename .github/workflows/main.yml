@@ -60,7 +60,13 @@ jobs:
             exit 1
           fi
 
-          chmod +x "$AIDL"
+          if [ ! -f "$AIDL" ]; then
+              echo "AIDL NOT FOUND"
+              exit 1
+          fi
+
+          echo "AIDL found successfully"
+           "$AIDL" --version
 
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
 
