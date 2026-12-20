@@ -80,18 +80,28 @@ jobs:
 
           echo "AIDL installed successfully"
 
+       
       - name: Install Buildozer
-        shell: bash
         run: |
           python -m pip install --upgrade pip
           pip install setuptools wheel
           pip install buildozer cython==0.29.36
 
-      - name: Build APK
+      - name: Verify Android SDK
         shell: bash
         run: |
-          buildozer -v android debug
+          set -e
+          SDK="$ANDROID_HOME"
 
+          test -x "$SDK/build-tools/35.0.0/aidl"
+          test -d "$SDK/platforms/android-35"
+
+          echo "Android SDK and AIDL verified"
+
+      - name: Build APK
+        run: |
+          buildozer -v android debug
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
