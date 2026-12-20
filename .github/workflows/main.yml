@@ -70,7 +70,12 @@ jobs:
 
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
 
-          "$AIDL" --version
+          if [ -x "$AIDL" ]; then
+              echo "AIDL is ready"
+          else
+              echo "AIDL is not executable"
+              exit 1
+          fi
           
 
       - name: Install Android SDK and AIDL
