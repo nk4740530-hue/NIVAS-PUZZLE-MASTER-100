@@ -30,6 +30,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Fix Android SDK Manager Path
+       run: |
+          SDK="$ANDROID_HOME"
+
+          SDKMANAGER=$(find "$SDK/cmdline-tools" \
+            -type f -name sdkmanager -print -quit)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            exit 1
+          fi
+
+          mkdir -p "$SDK/tools/bin"
+
+          ln -sf "$SDKMANAGER" \
+            "$SDK/tools/bin/sdkmanager"
+
+          chmod +x "$SDKMANAGER"
+
+          echo "SDK Manager path fixed"
+          ls -l "$SDK/tools/bin/sdkmanager"   
 
       - name: Install System Dependencies
         shell: bash
