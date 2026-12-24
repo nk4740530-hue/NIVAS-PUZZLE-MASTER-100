@@ -30,8 +30,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Fix Android SDK Manager Path
-       run: |
+        shell: bash
+        run: |
           SDK="$ANDROID_HOME"
 
           SDKMANAGER=$(find "$SDK/cmdline-tools" \
@@ -50,7 +52,7 @@ jobs:
           chmod +x "$SDKMANAGER"
 
           echo "SDK Manager path fixed"
-          ls -l "$SDK/tools/bin/sdkmanager"   
+          ls -l "$SDK/tools/bin/sdkmanager"
 
       - name: Install System Dependencies
         shell: bash
@@ -101,7 +103,6 @@ jobs:
 
           echo "AIDL installed successfully"
 
-       
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
@@ -122,7 +123,7 @@ jobs:
       - name: Build APK
         run: |
           buildozer -v android debug
-          
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
